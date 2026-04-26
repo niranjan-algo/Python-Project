@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="fw-bold">Hey {{ user.name.split()[0] }}, welcome back!</h1>
+    <div class="text-muted fw-bold"><i class="fas fa-network-wired text-primary"></i> {{ connections_count }} Connections</div>
+</div>
+
+{% if not user.skills %}
+<div class="alert alert-warning glass-alert">
+    <strong><i class="fas fa-exclamation-triangle"></i> Profile Incomplete!</strong> Your skill profile is currently empty. Head over to the <a href="{{ url_for('profile') }}">Profile</a> section to add your skills manually or upload your standard resume.
+</div>
+{% endif %}
+
+<div class="row g-4 mb-5">
+    <div class="col-lg-8">
+        <div class="glass-card p-4 h-100">
+            <h4 class="fw-bold mb-4"><i class="fas fa-chart-bar text-primary me-2"></i> Match Analysis</h4>
+            <canvas id="matchChart" height="120"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="glass-card p-4 text-center h-100 d-flex flex-column justify-content-center">
+            <h5 class="fw-bold text-muted mb-3">Top AI Match</h5>
+            {% if recommendations %}
+                <h2 class="match-percentage mb-2">{{ recommendations[0].score }}%</h2>
+                <h4 class="fw-bold">{{ recommendations[0].job.title }}</h4>
+                <p class="text-muted small">Based on Cosine Similarity NLP Matrix evaluation.</p>
+            {% else %}
+                <div class="text-center">
+                    <i class="fas fa-search fs-1 mb-3 text-muted"></i>
+                    <h5>No Recommendations</h5>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<h3 class="fw-bold mb-4">Recommended AI Trajectories</h3>
+<div class="row g-4">
+    {% for rec in recommendations %}
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-card p-4 glass-card-hover h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <h5 class="fw-bold mb-0 text-dark">{{ rec.job.title }}</h5>
+                <span class="badge bg-primary rounded-pill">{{ rec.score }}% Match</span>
+            </div>
+            <p class="text-muted small flex-grow-1">{{ rec.job.description }}</p>
+            
+            <div class="mb-3">
+                <p class="fw-bold small mb-1">Required Expertise:</p>
+                <div>
+                    {% for skill in rec.job.required_skills.split(',') %}
+                    <span class="skill-badge">{{ skill.strip()|title }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            {% if rec.gaps %}
+            <div>
+                <p class="fw-bold small mb-1 text-danger"><i class="fas fa-bullseye me-1"></i> Skill Gaps:</p>
+                <div>
+                    {% for gap in rec.gaps %}
+                    <span class="gap-badge">{{ gap|title }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-success mt-auto py-2 px-3 small border-0 mb-0">
+                <i class="fas fa-check-circle"></i> 100% matched!
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<h3 class="fw-bold mb-4 mt-5"><i class="fas fa-file-invoice text-primary me-2"></i> My Application Status</h3>
+<div class="row g-4 mb-5">
+    {% for appl in applications %}
+    <div class="col-md-6">
+        <div class="glass-card p-4 h-100 border-start border-4 {% if appl.status == 'accepted' %}border-success{% elif appl.status == 'declined' %}border-danger{% else %}border-warning{% endif %}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">{{ appl.job.title }}</h5>
+                <span class="badge {% if appl.status == 'accepted' %}bg-success{% elif appl.status == 'declined' %}bg-danger{% else %}bg-warning text-dark{% endif %} text-uppercase px-3">
+                    {{ appl.status }}
+                </span>
+            </div>
+            <p class="text-muted small mb-2"><i class="fas fa-building me-1"></i> {{ appl.job.company.name }}</p>
+            <p class="text-muted small mb-3"><i class="fas fa-calendar-alt me-1"></i> Applied on {{ appl.timestamp.strftime('%b %d, %Y') }}</p>
+            
+            {% if appl.admin_notes %}
+            <div class="mt-3 p-3 bg-light rounded border small">
+                <strong class="text-dark d-block mb-1">Feedback:</strong>
+                {{ appl.admin_notes }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center text-muted py-4">
+        <p>No applications yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const labels = [{% for rec in recommendations %}"{{ rec.job.title|safe }}",{% endfor %}];
+        const dataScores = [{% for rec in recommendations %}{{ rec.score }},{% endfor %}];
+
+        if(labels.length > 0) {
+            const ctx = document.getElementById('matchChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Match %',
+                        data: dataScores,
+                        backgroundColor: 'rgba(79, 70, 229, 0.6)',
+                        borderColor: '#4F46E5',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

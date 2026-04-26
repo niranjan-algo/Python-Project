@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <!-- Left Sidebar: Mini Profile -->
+    <div class="col-md-3">
+        <div class="card glass-card mb-4 text-center p-3">
+            {% if current_user.profile_photo %}
+            <img src="{{ url_for('static', filename='uploads/' + current_user.profile_photo) }}" class="rounded-circle mx-auto mb-3" width="100" height="100" style="object-fit: cover;">
+            {% else %}
+            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 100px; height: 100px; font-size: 2rem;">
+                {{ current_user.name[0] }}
+            </div>
+            {% endif %}
+            <h5 class="mb-1 text-dark">{{ current_user.name }}</h5>
+            <p class="text-muted small mb-3">{{ current_user.bio[:50] }}...</p>
+            <hr>
+            <a href="{{ url_for('profile') }}" class="btn btn-outline-primary btn-sm w-100">View Profile</a>
+        </div>
+    </div>
+
+    <!-- Center: Feed -->
+    <div class="col-md-6">
+        <!-- Create Post -->
+        <div class="card glass-card mb-4 p-3">
+            <form action="{{ url_for('create_post') }}" method="POST" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <textarea class="form-control bg-white text-dark border-secondary" name="content" rows="3" placeholder="Start a post..." required></textarea>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <input type="file" name="image" class="form-control form-control-sm bg-white text-dark border-secondary w-50" accept="image/*">
+                    <button type="submit" class="btn btn-primary px-4">Post</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Posts -->
+        {% for post in posts %}
+        <div class="card glass-card mb-4">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="me-3">
+                        <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            {{ post.author.name[0] }}
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 text-dark">{{ post.author.name }}</h6>
+                        <small class="text-muted">{{ post.timestamp.strftime('%B %d, %Y %I:%M %p') }}</small>
+                    </div>
+                </div>
+                <p class="card-text text-dark">{{ post.content }}</p>
+                {% if post.image %}
+                <img src="{{ url_for('static', filename='uploads/' + post.image) }}" class="img-fluid rounded mb-3">
+                {% endif %}
+                <hr>
+                <div class="d-flex justify-content-around">
+                    <button class="btn btn-link text-dark text-decoration-none like-btn" data-post-id="{{ post.id }}">
+                        <i class="bi bi-hand-thumbs-up{% if post.likes_count > 0 %}-fill text-primary{% endif %}"></i> 
+                        <span class="likes-count">{{ post.likes_count }}</span> Likes
+                    </button>
+                    <button class="btn btn-link text-dark text-decoration-none comment-toggle" data-post-id="{{ post.id }}">
+                        <i class="bi bi-chat-text"></i> Comment
+                    </button>
+                    <button class="btn btn-link text-dark text-decoration-none"><i class="bi bi-share"></i> Share</button>
+                </div>
+                
+                <!-- Comment Section (Hidden by default) -->
+                <div class="comment-section mt-3 d-none" id="comments-{{ post.id }}">
+                    <hr>
+                    <div class="comment-list mb-3" id="comment-list-{{ post.id }}">
+                        <!-- Comments will be loaded here via AJAX -->
+                    </div>
+                    <form class="comment-form" data-post-id="{{ post.id }}">
+                        <div class="input-group">
+                            <input type="text" class="form-control form-control-sm" placeholder="Write a comment..." required>
+                            <button class="btn btn-primary btn-sm" type="submit">Send</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center text-muted mt-5">
+            <p>No posts yet. Start the conversation!</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Right Panel: AI Suggestions -->
+    <div class="col-md-3">
+        <!-- Smart Connections -->
+        <div class="card glass-card mb-4 p-3">
+            <h6 class="text-uppercase text-muted mb-3"><i class="bi bi-robot"></i> Smart Connections</h6>
+            {% for sc in smart_connections %}
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-2" style="width: 30px; height: 30px; font-size: 0.8rem;">
+                        {{ sc.user.name[0] }}
+                    </div>
+                    <small class="text-truncate text-dark" style="max-width: 80px;">{{ sc.user.name }}</small>
+                </div>
+                <form action="{{ url_for('connect_user', user_id=sc.user.id) }}" method="POST">
+                    <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill"><i class="bi bi-person-plus"></i></button>
+                </form>
+            </div>
+            {% else %}
+            <small class="text-muted">Upload resume to get suggestions.</small>
+            {% endfor %}
+        </div>
+
+        <!-- Trending Skills -->
+        <div class="card glass-card p-3">
+            <h6 class="text-uppercase text-muted mb-3"><i class="bi bi-graph-up-arrow"></i> Trending Skills</h6>
+            <div class="d-flex flex-wrap gap-1">
+                {% for ts in trending_skills %}
+                <span class="badge bg-white text-dark border border-secondary">{{ ts.skill }} ({{ ts.count }})</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/feed.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">Your Professional Profile</h2>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <!-- AI Resume Parser Section -->
+        <div class="glass-card p-4 text-center">
+            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow" style="width: 80px; height: 80px; font-size: 2rem;">
+                <i class="fas fa-robot"></i>
+            </div>
+            <h4 class="fw-bold">AI Resume Parser</h4>
+            <p class="text-muted small mb-4">Attach your PDF overview. Our backend NLP framework utilizing spaCy will scan to extract your key technical parameters matching industry norms automatically.</p>
+            
+            <form action="{{ url_for('upload_resume') }}" method="POST" enctype="multipart/form-data">
+                <div class="mb-3 text-start">
+                    <input class="form-control" type="file" id="resume" name="resume" accept=".pdf" required>
+                </div>
+                <button type="submit" class="btn premium-btn w-100"><i class="fas fa-upload me-2"></i> Extract Skills</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <!-- Manual Profile Editing -->
+        <div class="glass-card p-4">
+            <h4 class="fw-bold mb-4"><i class="fas fa-user-edit text-primary me-2"></i> Refine Blueprint</h4>
+            
+            <form action="{{ url_for('profile') }}" method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Name Ident</label>
+                        <input type="text" class="form-control" value="{{ user.name }}" disabled>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Email Config</label>
+                        <input type="text" class="form-control" value="{{ user.email }}" disabled>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Professional Biography</label>
+                    <textarea class="form-control" name="bio" rows="3" placeholder="Define your development journey and goals...">{{ user.bio }}</textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Core Modules (Interests)</label>
+                    <input type="text" class="form-control" name="interests" value="{{ user.interests }}" placeholder="e.g., Open Source Compute, Serverless, AI Frameworks">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Extracted Skill Taxonomy (Comma separated)</label>
+                    <input type="text" class="form-control" name="skills" value="{{ user.skills }}" placeholder="e.g., Python, Javascript, React">
+                    <div class="form-text text-primary mt-2">
+                        <i class="fas fa-info-circle"></i> AI parsing extractions stream into this array. Overwrite to manually define the parameters.
+                    </div>
+                </div>
+                
+                <hr>
+                <div class="text-end">
+                    <button type="submit" class="btn premium-btn"><i class="fas fa-save me-2"></i> Commit Profile Change</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

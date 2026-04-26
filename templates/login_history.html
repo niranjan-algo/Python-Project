@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h3 class="mb-4 text-dark"><i class="bi bi-shield-lock"></i> Security & Login History</h3>
+    </div>
+    
+    <div class="col-12">
+        <div class="card glass-card p-4">
+            <h5 class="fw-bold mb-4">Recent Access</h5>
+            <p class="text-muted small mb-4">This table displays the most recent logins to your account. If you recognize any unfamiliar activity, please update your password immediately.</p>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Date & Time (UTC)</th>
+                            <th scope="col">IP Address</th>
+                            <th scope="col">Device / Browser (User Agent)</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in history %}
+                        <tr>
+                            <td>{{ record.timestamp.strftime('%B %d, %Y %I:%M %p') }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ record.ip_address or 'Unknown' }}</span></td>
+                            <td class="text-muted small" style="max-width: 300px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" title="{{ record.user_agent }}">{{ record.user_agent or 'Unknown Device' }}</td>
+                            <td><span class="badge bg-success bg-opacity-10 text-success border border-success">Successful</span></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">No login history recorded yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

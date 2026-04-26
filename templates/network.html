@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">Professional Access Grid</h2>
+<p class="text-muted mb-4">Discover and connect with professionals mirroring your architecture alignment in the system topology.</p>
+
+<div class="row g-4 pt-2">
+    {% for n_user in users %}
+    <div class="col-md-6 col-lg-3">
+        <div class="glass-card p-4 text-center h-100 d-flex flex-column glass-card-hover border-top-primary">
+            <div class="bg-light text-primary rounded-circle d-inline-flex mx-auto align-items-center justify-content-center mb-3 shadow-sm border" style="width: 70px; height: 70px; font-size: 1.5rem; font-weight: bold;">
+                {{ n_user.name[:1].upper() }}
+            </div>
+            <h5 class="fw-bold mb-1">{{ n_user.name }}</h5>
+            <small class="text-muted mb-3 d-block">{{ n_user.email }}</small>
+            
+            <div class="mt-2 mb-4 text-start">
+                {% if n_user.skills %}
+                    <p class="small text-muted mb-1 fw-bold">Core Tech:</p>
+                    {% for skill in n_user.skills.split(',')[:3] %}
+                        <span class="badge bg-secondary opacity-75 mb-1">{{ skill.strip()|title }}</span>
+                    {% endfor %}
+                    {% if n_user.skills.split(',')|length > 3 %}
+                        <span class="text-muted small">...+</span>
+                    {% endif %}
+                {% else %}
+                    <span class="text-muted small fst-italic">Awaiting configuration</span>
+                {% endif %}
+            </div>
+            
+            <div class="mt-auto">
+                {% if n_user.id in connected_ids %}
+                    <button class="btn btn-outline-success w-100 disabled shadow-sm"><i class="fa-solid fa-check-circle me-1"></i> Data-Linked</button>
+                {% else %}
+                    <form action="{{ url_for('connect_user', user_id=n_user.id) }}" method="POST">
+                        <button type="submit" class="btn premium-btn btn-sm w-100"><i class="fa-solid fa-user-plus me-1"></i> Establish Link</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

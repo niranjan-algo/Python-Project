@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h3 class="mb-4 text-dark"><i class="bi bi-buildings"></i> Top Companies</h3>
+    </div>
+    
+    {% for company in companies %}
+    <div class="col-md-6 mb-4">
+        <div class="card glass-card h-100 p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">{{ company.name }}</h4>
+                <span class="badge bg-primary">{{ company.industry }}</span>
+            </div>
+            <p class="text-muted">{{ company.description }}</p>
+            <hr>
+            <h6 class="text-dark">Open Positions ({{ company.jobs.count() }})</h6>
+            <ul class="list-group list-group-flush bg-transparent">
+                {% for job in company.jobs %}
+                <li class="list-group-item bg-transparent text-dark border-secondary px-0">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ job.title }}</strong>
+                        <a href="{{ url_for('apply_job', job_id=job.id) }}" class="btn btn-sm btn-outline-success rounded-pill px-3">Apply</a>
+                    </div>
+                    <small class="text-muted d-block mt-1">{{ job.required_skills }}</small>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center text-muted">
+        <p>No companies listed yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

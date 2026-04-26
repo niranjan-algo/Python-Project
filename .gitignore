@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+.env/
+env/
+ENV/
+.venv/
+
+# Environment Variables
+.env
+.flaskenv
+
+# Database files
+*.sqlite3
+*.db
+instance/
+
+# Flask session/upload data
+uploads/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
